@@ -181,23 +181,24 @@ public final class MatrixEngine {
     private void stars(double t) {
         for (int n = 1; n <= 43; n++) {
             double z = sqrt(fract(n * 0.61803));
-            double angle = n * 2.05 + 0.032 * t * (1 + z);
+            double angle = n * 2.05 + 1.75 * sin(n * 44.4) + 0.032 * t * (1 + z);
             double u = 12 * z * cos(angle), v = 12 * z * sin(angle);
             double flash = 0.52 + 0.48 * sin(t * (1.4 + n % 7 * 0.19) + n * 11.47);
-            if (n % 7 == 0 || n == 2) {
-                double length = 1 + 1.45 * flash;
-                double strength = 0.16 + 0.75 * flash;
-                stroke(u, v - length, u, v + length, 0.52, strength);
-                stroke(u - 0.76 * length, v, u + 0.76 * length, v, 0.5, strength);
+            // Keep the six large stars apart in their initial sky positions.
+            if (n == 4 || n == 7 || n == 15 || n == 17 || n == 34 || n == 41) {
+                double length = 1.25 + 1.55 * flash;
+                double strength = 0.36 + 0.69 * flash;
+                stroke(u, v - length, u, v + length, 0.65, strength);
+                stroke(u - 0.76 * length, v, u + 0.76 * length, v, 0.61, strength);
                 point(u, v, 0.88, strength);
             } else {
-                point(u, v, 0.58 + 0.12 * flash, 0.17 + 0.56 * flash);
+                point(u, v, 0.58 + 0.12 * flash, 0.15 + 0.5 * flash);
             }
         }
         double epoch = (t + 0.85) / 2.85;
         double p = fract(epoch) * 1.75;
         if (p > 1.1) return;
-        double offset = 4.6 * sin(2.4 * floor(epoch));
+        double offset = 4.6 * sin(2.4 * floor(epoch) + 0.6);
         for (int n = 0; n < 20; n++) {
             double d = 17 - 40 * p + n * 0.5;
             point(0.83 * d, offset - 0.56 * d, n == 0 ? 0.93 : 0.62,
