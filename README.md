@@ -92,7 +92,9 @@
 
 На Windows используется `gradlew.bat`.
 
-## Сторонние зависимости
+## Лицензии
+
+Исходный код «Светяшке» распространяется под [лицензией MIT](LICENSE).
 
 [Glyph Matrix SDK](https://github.com/Nothing-Developer-Programme/GlyphMatrix-Developer-Kit) распространяется на условиях [лицензии Nothing](https://github.com/Nothing-Developer-Programme/GlyphMatrix-Developer-Kit/blob/999b1143a6bff0dd79db11d21b92c15c56a346b1/LICENSE.md).
 
