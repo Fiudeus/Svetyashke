@@ -66,9 +66,14 @@
             <TextView
                 android:id="@+id/sceneName"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:paddingHorizontal="6dp"
+                android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="13sp"
+                android:autoSizeMaxTextSize="25sp"
+                android:autoSizeStepGranularity="1sp"
                 android:accessibilityLiveRegion="polite"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
@@ -81,19 +86,18 @@
                 android:contentDescription="@string/next" />
         </LinearLayout>
 
-        <LinearLayout
+        <GridLayout
             android:id="@+id/scenes"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:baselineAligned="false"
-            android:gravity="center"
+            android:layout_marginTop="16dp"
+            android:columnCount="6"
             android:orientation="horizontal" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="12dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 

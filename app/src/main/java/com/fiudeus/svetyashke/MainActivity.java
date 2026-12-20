@@ -12,7 +12,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
+import android.widget.GridLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
@@ -107,7 +107,8 @@ public class MainActivity extends Activity {
     }
 
     private void addThumbnails() {
-        LinearLayout strip = findViewById(R.id.scenes);
+        GridLayout strip = findViewById(R.id.scenes);
+        int columns = strip.getColumnCount();
         for (Scene scene : SCENES) {
             int index = scene.ordinal();
             GlyphMatrixView thumb = new GlyphMatrixView(this, null);
@@ -124,7 +125,12 @@ public class MainActivity extends Activity {
             slot.setPadding(dp(2), 0, dp(2), 0);
             int wrap = FrameLayout.LayoutParams.WRAP_CONTENT;
             slot.addView(thumb, new FrameLayout.LayoutParams(wrap, wrap, Gravity.CENTER));
-            strip.addView(slot, new LinearLayout.LayoutParams(0, dp(54), 1f));
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
+                    GridLayout.spec(index / columns),
+                    GridLayout.spec(index % columns, GridLayout.FILL, 1f));
+            lp.width = 0;
+            lp.height = dp(58);
+            strip.addView(slot, lp);
         }
     }
 
