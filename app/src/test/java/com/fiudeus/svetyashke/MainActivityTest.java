@@ -4,6 +4,7 @@ import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.SeekBar;
+import android.widget.GridLayout;
 import android.widget.TextView;
 
 import com.nothing.ketchum.GlyphMatrixManager;
@@ -96,6 +97,34 @@ public class MainActivityTest {
             assertEquals(screen.getString(R.string.seal), title.getText());
             assertEquals(43, ((SeekBar) restored.findViewById(R.id.brightness)).getProgress());
             assertEquals(0, restored.writes);
+        }
+    }
+
+    @Test public void allTwelveScenesCanBeSelectedDuringOneContinuousSession() {
+        try (var activity = Robolectric.buildActivity(Screen.class).setup()) {
+            Screen screen = activity.get();
+            GridLayout scenes = screen.findViewById(R.id.scenes);
+            assertEquals(6, scenes.getColumnCount());
+            assertEquals(12, scenes.getChildCount());
+            screen.findViewById(R.id.toggle).performClick();
+            for (int i = 0; i < scenes.getChildCount(); i++) {
+                View thumb = ((ViewGroup) scenes.getChildAt(i)).getChildAt(0);
+                int writes = screen.writes;
+                int[] before = screen.last;
+                thumb.performClick();
+                advance();
+                TextView title = screen.findViewById(R.id.sceneName);
+                assertEquals(thumb.getContentDescription().toString(), title.getText().toString());
+                assertTrue(thumb.isSelected());
+                assertTrue(screen.writes > writes);
+                assertFalse(Arrays.equals(before, screen.last));
+                assertEquals(0, screen.closes);
+            }
+            screen.findViewById(R.id.next).performClick();
+            assertEquals(screen.getString(R.string.horizon),
+                    ((TextView) screen.findViewById(R.id.sceneName)).getText());
+            screen.findViewById(R.id.toggle).performClick();
+            assertEquals(1, screen.closes);
         }
     }
 }

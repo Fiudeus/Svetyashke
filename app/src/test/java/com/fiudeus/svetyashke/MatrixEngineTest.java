@@ -81,6 +81,25 @@ public class MatrixEngineTest {
         }
     }
 
+    @Test public void supernovaContractsThenExpandsAndReturnsToItsStartingFrame() {
+        int[] start = new int[AREA];
+        engine.draw(Scene.SUPERNOVA, 0, 100, start);
+        engine.draw(Scene.SUPERNOVA, 1.98, 100, frame);
+        long collapsed = Arrays.stream(frame).filter(v -> v > 450).count();
+        assertTrue(collapsed < 20);
+        engine.draw(Scene.SUPERNOVA, 2.98, 100, frame);
+        assertTrue(Arrays.stream(frame).filter(v -> v > 450).count() > 10 * collapsed);
+        engine.draw(Scene.SUPERNOVA, 7.2, 100, frame);
+        assertArrayEquals(start, frame);
+    }
+
+    @Test public void horizonKeepsADarkCentre() {
+        for (int k = 0; k < 500; k++) {
+            engine.draw(Scene.HORIZON, k * 0.04, 100, frame);
+            assertTrue(frame[AREA / 2] < 60);
+        }
+    }
+
     @Test(expected = IllegalArgumentException.class)
     public void rejectsIncompleteFrame() {
         engine.draw(Scene.FIRE, 0, 100, new int[489]);
