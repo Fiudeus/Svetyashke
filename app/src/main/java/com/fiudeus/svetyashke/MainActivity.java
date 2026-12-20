@@ -105,6 +105,9 @@ public class MainActivity extends Activity {
             case EYE -> R.string.eye;
             case SUPERNOVA -> R.string.supernova;
             case TESSERACT -> R.string.tesseract;
+            case GREATER_SEAL -> R.string.greater_seal;
+            case PORTAL -> R.string.portal;
+            case RIFT -> R.string.rift;
             case DNA -> R.string.dna;
         };
     }

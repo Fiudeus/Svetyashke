@@ -22,5 +22,8 @@
     <string name="output_error">Не удалось обновить матрицу. Проверь, включена ли она в настройках, и попробуй снова.</string>
     <string name="supernova">Сверхновая</string>
     <string name="tesseract">Тессеракт</string>
+    <string name="greater_seal">Высшая печать</string>
+    <string name="portal">Фрактальный портал</string>
+    <string name="rift">Разлом</string>
     <string name="dna">ДНК</string>
 </resources>

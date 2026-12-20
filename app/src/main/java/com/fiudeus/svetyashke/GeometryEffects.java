@@ -52,4 +52,24 @@ final class GeometryEffects {
             led.point(px[n], py[n], 0.73, 0.42 + 0.31 * depth[n]);
         }
     }
+
+    // Log-polar coordinates repeat each curled arch at progressively smaller scales.
+    // The bright crests pass through each layer while the whole vortex turns.
+    static void portal(LedCanvas led, double t) {
+        for (int i : CELLS) {
+            double r = R[i];
+            if (r < 1.9) continue;
+            double z = log(r / 2.0);
+            double a = A[i] + 1.43 * z - 0.66 * t;
+            double arc = 3 * a + 0.36 * sin(3 * a + 1.35 * z);
+            double depth = z / log(1.78) - 0.94 * t;
+            double crest = 0.5 + 0.5 * cos(TURN * depth + 0.87 * sin(arc));
+            double arm = glow(sin(0.5 * arc) * r, 1.46);
+            double filigree = glow(sin(arc - 0.66) * r, 1.58) * sq(crest);
+            double shell = glow(sin(PI * depth + 0.47 * cos(arc)) * r, 1.83);
+            double energy = arm * (0.79 + 0.46 * crest) + 0.5 * filigree
+                    + shell * (0.11 + 0.47 * sq(0.5 + 0.5 * cos(arc - 1.5)));
+            led.light[i] = smooth((r - 1.85) / 1.36) * energy + 0.43 * glow(r - 2.64, 0.52);
+        }
+    }
 }

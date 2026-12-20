@@ -13,7 +13,7 @@ import static java.lang.Math.round;
 public final class MatrixEngine {
     public enum Scene {
         HORIZON, SEAL, FIRE, STARS, PULSAR, EYE,
-        SUPERNOVA(2.92), TESSERACT, DNA(0.15);
+        SUPERNOVA(2.92), TESSERACT, GREATER_SEAL(0.62), PORTAL(0.45), RIFT(1.78), DNA(0.15);
 
         final double thumbnailTime;
         Scene() { this(0); }
@@ -41,6 +41,9 @@ public final class MatrixEngine {
             case EYE -> OrganicEffects.eye(canvas, seconds);
             case SUPERNOVA -> SkyEffects.supernova(canvas, seconds);
             case TESSERACT -> geometry.tesseract(canvas, seconds);
+            case GREATER_SEAL -> ArcaneEffects.greaterSeal(canvas, seconds);
+            case PORTAL -> GeometryEffects.portal(canvas, seconds);
+            case RIFT -> ArcaneEffects.rift(canvas, seconds);
             case DNA -> OrganicEffects.dna(canvas, seconds);
         }
         int ceiling = (int) round(MAX * clamp(brightness / 100.0));
