@@ -139,4 +139,48 @@ final class SkyEffects {
             led.point(offset * dx, offset * dy, 1.0, 0.77 * (1 + pole * depth));
         }
     }
+
+    // One slow cycle: infall, collapse, shock front, drifting ejecta and a new core.
+    static void supernova(LedCanvas led, double t) {
+        double period = 7.2;
+        double age = t % period;
+        double d = age - 2.05;
+        double collapse = smooth((age - 1.03) / 0.96);
+        double growth = smooth((age - 5.2) / 2.0);
+        double envelope = 1 - collapse + growth;
+        double radius = 1.14 + envelope * (2.07 + 0.27 * sin(5 * TURN * age / period));
+        double flash = glow(d - 0.2, 0.18);
+        double wave = 1.2 + 8.35 * d;
+        double shell = 3.3 + 1.93 * d;
+        double dust = smooth(d / 0.7) * smooth((4.86 - d) / 2.46);
+        double phase = TURN * age / period;
+        for (int i : CELLS) {
+            double r = R[i], a = A[i];
+            double rays = pow(abs(cos(2 * a + 0.13)), 14);
+            double star = smooth((radius + 0.84 - r) / 1.46)
+                    + (0.37 + 0.46 * rays) * glow(r, radius * 1.72);
+            double burst = flash * (glow(r, 6.3) + 1.28 * rays * glow(r, 13.4)
+                    + 0.52 * pow(abs(sin(2 * a + 0.13)), 20) * glow(r, 9));
+            double ripple = 0.43 * sin(5 * a + phase) + 0.22 * cos(9 * a - phase);
+            double shock = smooth(d / 0.22) * (0.91 * glow(r - wave - ripple, 0.83)
+                    + 0.32 * glow(r - 0.78 * wave, 1.65));
+            double wisps = 0.49 + 0.31 * sin(7 * a + r * 0.81 - phase)
+                    + 0.21 * cos(13 * a + phase + ripple);
+            led.light[i] = star + burst + shock + dust * wisps * glow(r - shell - ripple * 2, 2.04);
+        }
+        for (int n = 0; n < 27; n++) {
+            double a = n * 2.39996 + 0.06 * d;
+            double r = 0.85 + (1.7 + 5.75 * fract(n * 0.618)) * d;
+            led.point(r * cos(a), r * sin(a), 0.69, dust * (0.9 + 0.24 * sin(n + d * 4)));
+        }
+        // Feed material back into the star across the loop boundary.
+        double inward = age > 5 ? age - period : age;
+        if (inward < -2 || inward > 2) return;
+        for (int n = 0; n < 10; n++) {
+            double p = smooth((inward + 2 - n * 0.15) / 2.55);
+            double a = n * 2.4 + p * 1.95;
+            double r = 13 - 12 * p;
+            led.point(r * cos(a), r * sin(a), 0.8, sin(PI * p) * 0.93);
+        }
+    }
 }

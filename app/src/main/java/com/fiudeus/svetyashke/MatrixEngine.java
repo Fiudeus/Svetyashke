@@ -11,8 +11,16 @@ import static java.lang.Math.round;
  * One instance per renderer, no per-frame collections or bitmap conversions.
  */
 public final class MatrixEngine {
-    public enum Scene { HORIZON, SEAL, FIRE, STARS, PULSAR, EYE }
+    public enum Scene {
+        HORIZON, SEAL, FIRE, STARS, PULSAR, EYE,
+        SUPERNOVA(2.92), TESSERACT, DNA(0.15);
 
+        final double thumbnailTime;
+        Scene() { this(0); }
+        Scene(double time) { thumbnailTime = time; }
+    }
+
+    private final GeometryEffects geometry = new GeometryEffects();
     public static final int SIZE = 25;
     public static final int AREA = SIZE * SIZE;
     public static final int MAX = 2047;
@@ -31,6 +39,9 @@ public final class MatrixEngine {
             case STARS -> SkyEffects.stars(canvas, seconds);
             case PULSAR -> SkyEffects.pulsar(canvas, seconds);
             case EYE -> OrganicEffects.eye(canvas, seconds);
+            case SUPERNOVA -> SkyEffects.supernova(canvas, seconds);
+            case TESSERACT -> geometry.tesseract(canvas, seconds);
+            case DNA -> OrganicEffects.dna(canvas, seconds);
         }
         int ceiling = (int) round(MAX * clamp(brightness / 100.0));
         Arrays.fill(out, 0);

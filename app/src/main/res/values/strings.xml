@@ -20,4 +20,7 @@
     <string name="disconnected">Связь с матрицей прервалась. Запусти эффект ещё раз.</string>
     <string name="rejected">Nothing OS отклонила подключение. Проверь настройки Glyph Matrix и версию системы.</string>
     <string name="output_error">Не удалось обновить матрицу. Проверь, включена ли она в настройках, и попробуй снова.</string>
+    <string name="supernova">Сверхновая</string>
+    <string name="tesseract">Тессеракт</string>
+    <string name="dna">ДНК</string>
 </resources>

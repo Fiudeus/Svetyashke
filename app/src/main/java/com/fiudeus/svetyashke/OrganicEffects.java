@@ -66,4 +66,36 @@ final class OrganicEffects {
             led.point(10 * u, 8.6 * v, 0.59, 0.55 * open);
         }
     }
+
+    // A rotating double helix, tilted in the plane of the display. Rungs connect
+    // opposing points. The nearer strand is brighter and occludes the farther one.
+    static void dna(LedCanvas led, double t) {
+        double tilt = 0.39 + 0.1 * sin(0.68 * t);
+        double c = cos(tilt), s = sin(tilt);
+        double step = TURN / 20.4;
+        for (int n = -6; n <= 6; n++) {
+            double v = n * 2.55;
+            double phase = v * step - t * 1.84 + 0.72;
+            double u = 5.45 * sin(phase);
+            double lift = 0.55 * cos(phase);
+            double dx = u * c - lift * s, dy = u * s + lift * c;
+            double l = 0.51 + 0.25 * abs(sin(phase));
+            led.stroke(-v * s - dx, v * c - dy, -v * s + dx, v * c + dy, 0.62, l);
+        }
+        for (int strand = -1; strand <= 1; strand += 2) {
+            double lastX = 0, lastY = 0;
+            for (int n = -28; n <= 28; n++) {
+                double v = n * 0.5;
+                double phase = v * step - t * 1.84 + 0.72;
+                double u = strand * 5.45 * sin(phase);
+                double z = strand * cos(phase);
+                double x = u * c - (v + 0.55 * z) * s;
+                double y = u * s + (v + 0.55 * z) * c;
+                double near = 0.5 + 0.5 * z;
+                if (n > -28) led.stroke(lastX, lastY, x, y, 0.66 + 0.29 * near, 0.57 + 0.61 * near);
+                lastX = x;
+                lastY = y;
+            }
+        }
+    }
 }

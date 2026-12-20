@@ -49,7 +49,7 @@ public class MainActivityTest {
             View toggle = screen.findViewById(R.id.toggle);
             View matrix = screen.findViewById(R.id.matrix);
             screen.findViewById(R.id.previous).performClick();
-            assertEquals(screen.getString(R.string.eye), name.getText());
+            assertEquals(screen.getString(R.string.dna), name.getText());
             screen.findViewById(R.id.next).performClick();
             assertEquals(screen.getString(R.string.horizon), name.getText());
             advance();
@@ -59,7 +59,7 @@ public class MainActivityTest {
             assertTrue(screen.writes >= 2);
             assertTrue(matrix.getKeepScreenOn());
             ViewGroup scenes = screen.findViewById(R.id.scenes);
-            assertEquals(6, scenes.getChildCount());
+            assertEquals(MatrixEngine.Scene.values().length, scenes.getChildCount());
             ((ViewGroup) scenes.getChildAt(2)).getChildAt(0).performClick();
             ((SeekBar) screen.findViewById(R.id.brightness)).setProgress(35);
             advance();

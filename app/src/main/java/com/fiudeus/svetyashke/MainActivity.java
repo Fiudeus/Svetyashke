@@ -103,6 +103,9 @@ public class MainActivity extends Activity {
             case STARS -> R.string.stars;
             case PULSAR -> R.string.pulsar;
             case EYE -> R.string.eye;
+            case SUPERNOVA -> R.string.supernova;
+            case TESSERACT -> R.string.tesseract;
+            case DNA -> R.string.dna;
         };
     }
 
@@ -118,7 +121,7 @@ public class MainActivity extends Activity {
             thumb.setContentDescription(getString(label(scene)));
             thumb.setFocusable(true);
             thumb.setOnClickListener(v -> select(index));
-            engine.draw(scene, 0, 100, frame);
+            engine.draw(scene, scene.thumbnailTime, 100, frame);
             thumb.setFrame(frame);
             thumbnails[index] = thumb;
             FrameLayout slot = new FrameLayout(this);
