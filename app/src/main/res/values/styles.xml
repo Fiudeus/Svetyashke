@@ -1,0 +1,23 @@
+<resources>
+    <color name="surface">#0A0B0C</color>
+    <color name="ink">#F6F6F4</color>
+    <color name="muted">#A7A8AD</color>
+    <color name="signal">#FF493D</color>
+
+    <style name="Svetyashke" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">@color/signal</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="Arrow">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:background">@drawable/arrow_bg</item>
+        <item name="android:src">@drawable/ic_next</item>
+    </style>
+</resources>

@@ -1,0 +1,188 @@
+package com.fiudeus.svetyashke;
+
+import android.app.Activity;
+import android.content.SharedPreferences;
+import android.graphics.Insets;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+import static com.fiudeus.svetyashke.MatrixEngine.Scene;
+
+public class MainActivity extends Activity {
+    private static final Scene[] SCENES = Scene.values();
+    private static final int PERIOD_MS = 40;
+    private final MatrixEngine engine = new MatrixEngine();
+    private final int[] frame = new int[MatrixEngine.AREA];
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable tick = this::render;
+    private final GlyphMatrixView[] thumbnails = new GlyphMatrixView[SCENES.length];
+    private GlyphMatrixView preview;
+    private TextView title, percent, status, error, toggleLabel;
+    private View toggle;
+    private final GradientDrawable statusLight = new GradientDrawable();
+    private GlyphSession glyph;
+    private SharedPreferences prefs;
+    private int selected, brightness;
+    private long origin;
+    private boolean visible;
+
+    @Override protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (android.os.Build.VERSION.SDK_INT < 35) enableEdgeToEdge();
+        setContentView(R.layout.activity_main);
+        findViewById(R.id.root).setOnApplyWindowInsetsListener((view, insets) -> {
+            Insets safe = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            int extra = Math.max(0, (getWindowManager().getCurrentWindowMetrics().getBounds().width()
+                    - safe.left - safe.right - dp(500)) / 2);
+            view.setPadding(safe.left + extra, safe.top, safe.right + extra, safe.bottom);
+            return insets;
+        });
+
+        prefs = getSharedPreferences("player", MODE_PRIVATE);
+        brightness = Math.min(100, Math.max(5, prefs.getInt("brightness", 75)));
+        preview = findViewById(R.id.matrix);
+        title = findViewById(R.id.sceneName);
+        percent = findViewById(R.id.percent);
+        status = findViewById(R.id.status);
+        error = findViewById(R.id.error);
+        toggle = findViewById(R.id.toggle);
+        toggleLabel = findViewById(R.id.toggleLabel);
+        statusLight.setShape(GradientDrawable.OVAL);
+        findViewById(R.id.statusLight).setBackground(statusLight);
+        glyph = new GlyphSession(createDriver(), this::updateSession);
+        updateSession(GlyphSession.State.IDLE, null);
+        addThumbnails();
+        String name = prefs.getString("scene", Scene.HORIZON.name());
+        int initial = 0;
+        for (Scene scene : SCENES) if (scene.name().equals(name)) initial = scene.ordinal();
+        select(initial);
+
+        findViewById(R.id.previous).setOnClickListener(v -> select(selected - 1));
+        findViewById(R.id.next).setOnClickListener(v -> select(selected + 1));
+        toggle.setOnClickListener(v -> {
+            if (glyph.active()) glyph.stop();
+            else glyph.start();
+        });
+        SeekBar slider = findViewById(R.id.brightness);
+        slider.setProgress(brightness);
+        percent.setText(getString(R.string.level, brightness));
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
+                brightness = value;
+                percent.setText(getString(R.string.level, value));
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) { remember(); }
+        });
+    }
+
+    @SuppressWarnings("deprecation")
+    private void enableEdgeToEdge() {
+        getWindow().setDecorFitsSystemWindows(false);
+    }
+
+    GlyphSession.Driver createDriver() { return new GlyphSession.NothingDriver(this); }
+
+    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+
+    private int label(Scene scene) {
+        return switch (scene) {
+            case HORIZON -> R.string.horizon;
+            case SEAL -> R.string.seal;
+            case FIRE -> R.string.fire;
+            case STARS -> R.string.stars;
+            case PULSAR -> R.string.pulsar;
+            case EYE -> R.string.eye;
+        };
+    }
+
+    private void addThumbnails() {
+        LinearLayout strip = findViewById(R.id.scenes);
+        for (Scene scene : SCENES) {
+            int index = scene.ordinal();
+            GlyphMatrixView thumb = new GlyphMatrixView(this, null);
+            thumb.setBackgroundResource(R.drawable.thumb_bg);
+            int inset = dp(6);
+            thumb.setPadding(inset, inset, inset, inset);
+            thumb.setContentDescription(getString(label(scene)));
+            thumb.setFocusable(true);
+            thumb.setOnClickListener(v -> select(index));
+            engine.draw(scene, 0, 100, frame);
+            thumb.setFrame(frame);
+            thumbnails[index] = thumb;
+            FrameLayout slot = new FrameLayout(this);
+            slot.setPadding(dp(2), 0, dp(2), 0);
+            int wrap = FrameLayout.LayoutParams.WRAP_CONTENT;
+            slot.addView(thumb, new FrameLayout.LayoutParams(wrap, wrap, Gravity.CENTER));
+            strip.addView(slot, new LinearLayout.LayoutParams(0, dp(54), 1f));
+        }
+    }
+
+    private void select(int index) {
+        selected = Math.floorMod(index, SCENES.length);
+        title.setText(label(SCENES[selected]));
+        for (int i = 0; i < thumbnails.length; i++) thumbnails[i].setSelected(i == selected);
+        origin = SystemClock.uptimeMillis();
+        if (visible) remember();
+    }
+
+    private void remember() {
+        prefs.edit().putString("scene", SCENES[selected].name())
+                .putInt("brightness", brightness).apply();
+    }
+
+    private void updateSession(GlyphSession.State state, GlyphSession.Error issue) {
+        boolean idle = state == GlyphSession.State.IDLE;
+        boolean playing = state == GlyphSession.State.PLAYING;
+        toggle.setActivated(!idle);
+        toggleLabel.setText(idle ? R.string.start : playing ? R.string.stop : R.string.cancel);
+        toggleLabel.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                idle ? R.drawable.ic_play : R.drawable.ic_stop, 0, 0, 0);
+        toggle.setContentDescription(toggleLabel.getText());
+        status.setText(idle ? R.string.preview : playing ? R.string.playing : R.string.connecting);
+        statusLight.setColor(getColor(idle ? R.color.muted : R.color.signal));
+        preview.setKeepScreenOn(playing);
+        error.setVisibility(issue == null ? View.GONE : View.VISIBLE);
+        if (issue != null) {
+            error.setText(switch (issue) {
+                case UNAVAILABLE -> R.string.unavailable;
+                case DISCONNECTED -> R.string.disconnected;
+                case REJECTED -> R.string.rejected;
+                case OUTPUT -> R.string.output_error;
+            });
+        }
+    }
+
+    private void render() {
+        if (!visible) return;
+        long now = SystemClock.uptimeMillis();
+        engine.draw(SCENES[selected], (now - origin) * 0.001, brightness, frame);
+        preview.setFrame(frame);
+        glyph.send(frame);
+        main.postAtTime(tick, Math.max(now + PERIOD_MS, SystemClock.uptimeMillis() + 1));
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        visible = true;
+        render();
+    }
+
+    @Override protected void onStop() {
+        visible = false;
+        main.removeCallbacks(tick);
+        glyph.stop();
+        remember();
+        super.onStop();
+    }
+}
