@@ -47,7 +47,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:layout_marginVertical="18dp"
-            android:minHeight="212dp"
+            android:minHeight="168dp"
             android:padding="8dp"
             android:importantForAccessibility="no" />
 
