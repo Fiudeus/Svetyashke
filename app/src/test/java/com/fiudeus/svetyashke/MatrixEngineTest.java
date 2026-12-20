@@ -56,6 +56,31 @@ public class MatrixEngineTest {
         }
     }
 
+    @Test public void onePulsePerSpinWhenTheNearPolePointsAtUs() {
+        int[] second = new int[AREA];
+        engine.draw(Scene.PULSAR, 0.68, 100, frame);
+        engine.draw(Scene.PULSAR, 0.68 + 2.72, 100, second);
+        for (int i = 0; i < AREA; i++) assertEquals(frame[i], second[i], 1);
+        engine.draw(Scene.PULSAR, 0.68 + 1.36, 100, second);
+        int direct = 0, oblique = 0;
+        for (int i = 0; i < AREA; i++) {
+            int x = i % SIZE - 12, y = i / SIZE - 12;
+            if (x * x + y * y > 25) continue;
+            direct += frame[i];
+            oblique += second[i];
+        }
+        assertTrue(direct > 1.45 * oblique);
+    }
+
+    @Test public void meteorShowerHasNoEmptyIntervals() {
+        for (int k = 0; k < 1500; k++) {
+            engine.draw(Scene.STARS, 0.04 * k, 100, frame);
+            int count = 0;
+            for (int v : frame) if (v > 450) count++;
+            assertTrue("Sparse frame at " + k, count >= 10);
+        }
+    }
+
     @Test(expected = IllegalArgumentException.class)
     public void rejectsIncompleteFrame() {
         engine.draw(Scene.FIRE, 0, 100, new int[489]);
