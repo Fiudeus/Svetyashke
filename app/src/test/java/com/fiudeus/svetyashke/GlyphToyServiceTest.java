@@ -136,7 +136,7 @@ public class GlyphToyServiceTest {
 
     @Test public void screenOffAndAodRefreshPreserveAnimationWithoutParallelLoops() throws Exception {
         PowerManager power = toy.getSystemService(PowerManager.class);
-        shadowOf(power).setIsInteractive(false);
+        shadowOf(power).turnScreenOn(false);
         player.select(Scene.TESSERACT.ordinal());
         player.setBrightness(37);
         Messenger messenger = bind();
@@ -168,7 +168,7 @@ public class GlyphToyServiceTest {
 
     @Test public void wakeLeaseSurvivesFirstMinuteButEndsWithTheBinding() throws Exception {
         Messenger messenger = bind();
-        shadowOf(toy.getSystemService(PowerManager.class)).setIsInteractive(false);
+        shadowOf(toy.getSystemService(PowerManager.class)).turnScreenOn(false);
         advance(60_000);
         send(messenger, GlyphToy.EVENT_AOD);
         int count = toy.writes;
