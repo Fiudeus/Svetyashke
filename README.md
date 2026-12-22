@@ -57,9 +57,9 @@
 
 ## Совместимость
 
-- Nothing Phone (3)
-- Nothing OS с системной сборкой от 01.08.2025 или новее
-- Включённая Glyph Matrix
+- Nothing Phone (3) с включённой Glyph Matrix
+- Прямой вывод из приложения — начиная со сборки Nothing OS от 01.08.2025
+- Переход в настройки по кнопке **Glyph Toys ↗** — начиная со сборки Nothing OS от 29.08.2025
 
 Для взаимодействия с матрицей используется [Glyph Matrix SDK 2.0](https://github.com/Nothing-Developer-Programme/GlyphMatrix-Developer-Kit/tree/999b1143a6bff0dd79db11d21b92c15c56a346b1).
 
