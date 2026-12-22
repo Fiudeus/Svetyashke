@@ -148,37 +148,6 @@
             android:orientation="horizontal">
 
             <FrameLayout
-                android:id="@+id/toggle"
-                android:layout_width="0dp"
-                android:layout_height="62dp"
-                android:layout_weight="1.15"
-                android:layout_marginEnd="10dp"
-                android:background="@drawable/action_bg"
-                android:clickable="true"
-                android:focusable="true">
-
-                <TextView
-                    android:id="@+id/toggleLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_gravity="center"
-                    android:layout_marginHorizontal="6dp"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="12sp"
-                    android:autoSizeMaxTextSize="19sp"
-                    android:autoSizeStepGranularity="1sp"
-                    android:maxLines="1"
-                    android:drawablePadding="6dp"
-                    android:drawableStart="@drawable/ic_play"
-                    android:fontFamily="sans-serif-medium"
-                    android:gravity="center"
-                    android:importantForAccessibility="no"
-                    android:text="@string/start"
-                    android:textColor="@color/surface"
-                    android:textSize="19sp" />
-            </FrameLayout>
-
-            <FrameLayout
                 android:id="@+id/toys"
                 android:layout_width="0dp"
                 android:layout_height="62dp"
@@ -206,6 +175,37 @@
                     android:text="@string/toys"
                     android:textColor="@color/ink"
                     android:textSize="17sp" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/toggle"
+                android:layout_width="0dp"
+                android:layout_height="62dp"
+                android:layout_weight="1.15"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/action_bg"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:id="@+id/toggleLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:layout_marginHorizontal="6dp"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="12sp"
+                    android:autoSizeMaxTextSize="19sp"
+                    android:autoSizeStepGranularity="1sp"
+                    android:maxLines="1"
+                    android:drawablePadding="6dp"
+                    android:drawableStart="@drawable/ic_play"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:text="@string/start"
+                    android:textColor="@color/surface"
+                    android:textSize="19sp" />
             </FrameLayout>
         </LinearLayout>
     </LinearLayout>
