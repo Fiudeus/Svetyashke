@@ -1,5 +1,7 @@
 package com.fiudeus.svetyashke;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
@@ -36,6 +38,38 @@ public class MainActivityTest {
                 public void close() { closes++; }
                 public void disconnect() {}
             };
+        }
+    }
+
+    public static class OlderSystem extends Screen {
+        @Override public void startActivity(Intent intent) {
+            throw new ActivityNotFoundException();
+        }
+    }
+
+    @Test public void toyShortcutOpensNothingSettingsWithoutStartingAnAppSession() {
+        try (var activity = Robolectric.buildActivity(Screen.class).setup()) {
+            Screen screen = activity.get();
+            screen.findViewById(R.id.toys).performClick();
+            var component = shadowOf(screen).getNextStartedActivity().getComponent();
+            assertEquals("com.nothing.thirdparty", component.getPackageName());
+            assertEquals("com.nothing.thirdparty.matrix.toys.manager.ToysManagerActivity",
+                    component.getClassName());
+            assertEquals(0, screen.writes);
+        }
+    }
+
+    @Test public void unavailableSettingsShortcutLeavesThePlayerUsable() {
+        try (var activity = Robolectric.buildActivity(OlderSystem.class).setup()) {
+            Screen screen = activity.get();
+            screen.findViewById(R.id.toys).performClick();
+            TextView hint = screen.findViewById(R.id.error);
+            assertEquals(View.VISIBLE, hint.getVisibility());
+            assertEquals(screen.getString(R.string.toys_unavailable), hint.getText());
+            screen.findViewById(R.id.toggle).performClick();
+            advance();
+            assertTrue(screen.writes > 0);
+            assertEquals(View.GONE, hint.getVisibility());
         }
     }
 

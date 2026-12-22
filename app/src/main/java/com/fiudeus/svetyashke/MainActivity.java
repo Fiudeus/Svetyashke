@@ -1,6 +1,8 @@
 package com.fiudeus.svetyashke;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Insets;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -64,6 +66,7 @@ public class MainActivity extends Activity {
 
         findViewById(R.id.previous).setOnClickListener(v -> player.select(player.scene().ordinal() - 1));
         findViewById(R.id.next).setOnClickListener(v -> player.next());
+        findViewById(R.id.toys).setOnClickListener(v -> openToys());
         toggle.setOnClickListener(v -> {
             if (player.toyActive()) return;
             if (glyph.active()) glyph.stop();
@@ -78,6 +81,17 @@ public class MainActivity extends Activity {
             @Override public void onStartTrackingTouch(SeekBar bar) {}
             @Override public void onStopTrackingTouch(SeekBar bar) {}
         });
+    }
+
+    private void openToys() {
+        Intent manager = new Intent().setClassName("com.nothing.thirdparty",
+                "com.nothing.thirdparty.matrix.toys.manager.ToysManagerActivity");
+        try {
+            startActivity(manager);
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            error.setText(R.string.toys_unavailable);
+            error.setVisibility(View.VISIBLE);
+        }
     }
 
     @SuppressWarnings("deprecation")
@@ -163,7 +177,8 @@ public class MainActivity extends Activity {
         toggleLabel.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 idle ? R.drawable.ic_play : R.drawable.ic_stop, 0, 0, 0);
         toggle.setContentDescription(toggleLabel.getText());
-        status.setText(idle ? R.string.preview : playing ? R.string.playing : R.string.connecting);
+        int playingLabel = toy ? R.string.toy_active : R.string.playing;
+        status.setText(idle ? R.string.preview : playing ? playingLabel : R.string.connecting);
         statusLight.setColor(getColor(idle ? R.color.muted : R.color.signal));
         preview.setKeepScreenOn(playing && !toy);
         error.setVisibility(issue == null ? View.GONE : View.VISIBLE);
