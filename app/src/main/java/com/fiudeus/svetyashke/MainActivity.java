@@ -1,7 +1,6 @@
 package com.fiudeus.svetyashke;
 
 import android.app.Activity;
-import android.content.SharedPreferences;
 import android.graphics.Insets;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -31,8 +30,11 @@ public class MainActivity extends Activity {
     private View toggle;
     private final GradientDrawable statusLight = new GradientDrawable();
     private GlyphSession glyph;
-    private SharedPreferences prefs;
-    private int selected, brightness;
+    private Player player;
+    private final Runnable playerChanged = this::refreshPlayer;
+    private SeekBar slider;
+    private Scene selected;
+    private GlyphSession.State lastToy;
     private long origin;
     private boolean visible;
 
@@ -48,8 +50,7 @@ public class MainActivity extends Activity {
             return insets;
         });
 
-        prefs = getSharedPreferences("player", MODE_PRIVATE);
-        brightness = Math.min(100, Math.max(5, prefs.getInt("brightness", 75)));
+        player = (Player) getApplication();
         preview = findViewById(R.id.matrix);
         title = findViewById(R.id.sceneName);
         percent = findViewById(R.id.percent);
@@ -62,27 +63,22 @@ public class MainActivity extends Activity {
         glyph = new GlyphSession(createDriver(), this::updateSession);
         updateSession(GlyphSession.State.IDLE, null);
         addThumbnails();
-        String name = prefs.getString("scene", Scene.HORIZON.name());
-        int initial = 0;
-        for (Scene scene : SCENES) if (scene.name().equals(name)) initial = scene.ordinal();
-        select(initial);
 
-        findViewById(R.id.previous).setOnClickListener(v -> select(selected - 1));
-        findViewById(R.id.next).setOnClickListener(v -> select(selected + 1));
+        findViewById(R.id.previous).setOnClickListener(v -> player.select(player.scene().ordinal() - 1));
+        findViewById(R.id.next).setOnClickListener(v -> player.next());
         toggle.setOnClickListener(v -> {
+            if (player.toyActive()) return;
             if (glyph.active()) glyph.stop();
             else glyph.start();
         });
-        SeekBar slider = findViewById(R.id.brightness);
-        slider.setProgress(brightness);
-        percent.setText(getString(R.string.level, brightness));
+        slider = findViewById(R.id.brightness);
+        slider.setProgress(player.brightness());
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
-                brightness = value;
-                percent.setText(getString(R.string.level, value));
+                player.setBrightness(value);
             }
             @Override public void onStartTrackingTouch(SeekBar bar) {}
-            @Override public void onStopTrackingTouch(SeekBar bar) { remember(); }
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
         });
     }
 
@@ -123,7 +119,7 @@ public class MainActivity extends Activity {
             thumb.setPadding(inset, inset, inset, inset);
             thumb.setContentDescription(getString(label(scene)));
             thumb.setFocusable(true);
-            thumb.setOnClickListener(v -> select(index));
+            thumb.setOnClickListener(v -> player.select(index));
             engine.draw(scene, scene.thumbnailTime, 100, frame);
             thumb.setFrame(frame);
             thumbnails[index] = thumb;
@@ -140,20 +136,27 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void select(int index) {
-        selected = Math.floorMod(index, SCENES.length);
-        title.setText(label(SCENES[selected]));
-        for (int i = 0; i < thumbnails.length; i++) thumbnails[i].setSelected(i == selected);
-        origin = SystemClock.uptimeMillis();
-        if (visible) remember();
-    }
-
-    private void remember() {
-        prefs.edit().putString("scene", SCENES[selected].name())
-                .putInt("brightness", brightness).apply();
+    private void refreshPlayer() {
+        if (selected != player.scene()) {
+            selected = player.scene();
+            title.setText(label(selected));
+            for (int i = 0; i < thumbnails.length; i++) thumbnails[i].setSelected(i == selected.ordinal());
+            origin = SystemClock.uptimeMillis();
+        }
+        slider.setProgress(player.brightness());
+        percent.setText(getString(R.string.level, player.brightness()));
+        if (lastToy != player.toy()) {
+            lastToy = player.toy();
+            // The SDK exposes one manager and one callback. Hand it off before the toy binds.
+            if (player.toyActive()) glyph.stop();
+            if (!glyph.active()) updateSession(GlyphSession.State.IDLE, null);
+        }
     }
 
     private void updateSession(GlyphSession.State state, GlyphSession.Error issue) {
+        boolean toy = player.toyActive();
+        toggle.setVisibility(toy ? View.GONE : View.VISIBLE);
+        if (toy) state = player.toy();
         boolean idle = state == GlyphSession.State.IDLE;
         boolean playing = state == GlyphSession.State.PLAYING;
         toggle.setActivated(!idle);
@@ -163,7 +166,7 @@ public class MainActivity extends Activity {
         toggle.setContentDescription(toggleLabel.getText());
         status.setText(idle ? R.string.preview : playing ? R.string.playing : R.string.connecting);
         statusLight.setColor(getColor(idle ? R.color.muted : R.color.signal));
-        preview.setKeepScreenOn(playing);
+        preview.setKeepScreenOn(playing && !toy);
         error.setVisibility(issue == null ? View.GONE : View.VISIBLE);
         if (issue != null) {
             error.setText(switch (issue) {
@@ -178,7 +181,7 @@ public class MainActivity extends Activity {
     private void render() {
         if (!visible) return;
         long now = SystemClock.uptimeMillis();
-        engine.draw(SCENES[selected], (now - origin) * 0.001, brightness, frame);
+        engine.draw(selected, (now - origin) * 0.001, player.brightness(), frame);
         preview.setFrame(frame);
         glyph.send(frame);
         main.postAtTime(tick, Math.max(now + PERIOD_MS, SystemClock.uptimeMillis() + 1));
@@ -186,6 +189,8 @@ public class MainActivity extends Activity {
 
     @Override protected void onStart() {
         super.onStart();
+        player.observe(playerChanged);
+        refreshPlayer();
         visible = true;
         render();
     }
@@ -194,7 +199,7 @@ public class MainActivity extends Activity {
         visible = false;
         main.removeCallbacks(tick);
         glyph.stop();
-        remember();
+        player.removeObserver(playerChanged);
         super.onStop();
     }
 }
