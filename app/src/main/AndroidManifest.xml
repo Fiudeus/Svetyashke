@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="com.nothing.ketchum.permission.ENABLE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <queries>
         <package android:name="com.nothing.thirdparty" />
@@ -14,6 +15,19 @@
         android:supportsRtl="true"
         android:theme="@style/Svetyashke">
         <meta-data android:name="NothingKey" android:value="test" />
+        <service
+            android:name=".GlyphToyService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.nothing.glyph.TOY" />
+            </intent-filter>
+            <meta-data android:name="com.nothing.glyph.toy.name" android:resource="@string/app_name" />
+            <meta-data android:name="com.nothing.glyph.toy.image" android:resource="@drawable/toy_preview" />
+            <meta-data android:name="com.nothing.glyph.toy.summary" android:resource="@string/toy_summary" />
+            <meta-data android:name="com.nothing.glyph.toy.longpress" android:value="1" />
+            <meta-data android:name="com.nothing.glyph.toy.aod_support" android:value="1" />
+        </service>
+
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

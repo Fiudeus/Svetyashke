@@ -19,7 +19,6 @@ import static com.fiudeus.svetyashke.MatrixEngine.Scene;
 
 public class MainActivity extends Activity {
     private static final Scene[] SCENES = Scene.values();
-    private static final int PERIOD_MS = 40;
     private final MatrixEngine engine = new MatrixEngine();
     private final int[] frame = new int[MatrixEngine.AREA];
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -35,7 +34,6 @@ public class MainActivity extends Activity {
     private SeekBar slider;
     private Scene selected;
     private GlyphSession.State lastToy;
-    private long origin;
     private boolean visible;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -87,7 +85,9 @@ public class MainActivity extends Activity {
         getWindow().setDecorFitsSystemWindows(false);
     }
 
-    GlyphSession.Driver createDriver() { return new GlyphSession.NothingDriver(this); }
+    GlyphSession.Driver createDriver() {
+        return new GlyphSession.NothingDriver(this, GlyphSession.Output.APP);
+    }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
 
@@ -141,7 +141,6 @@ public class MainActivity extends Activity {
             selected = player.scene();
             title.setText(label(selected));
             for (int i = 0; i < thumbnails.length; i++) thumbnails[i].setSelected(i == selected.ordinal());
-            origin = SystemClock.uptimeMillis();
         }
         slider.setProgress(player.brightness());
         percent.setText(getString(R.string.level, player.brightness()));
@@ -181,10 +180,10 @@ public class MainActivity extends Activity {
     private void render() {
         if (!visible) return;
         long now = SystemClock.uptimeMillis();
-        engine.draw(selected, (now - origin) * 0.001, player.brightness(), frame);
+        player.render(engine, frame);
         preview.setFrame(frame);
         glyph.send(frame);
-        main.postAtTime(tick, Math.max(now + PERIOD_MS, SystemClock.uptimeMillis() + 1));
+        main.postAtTime(tick, Math.max(now + Player.PERIOD_MS, SystemClock.uptimeMillis() + 1));
     }
 
     @Override protected void onStart() {

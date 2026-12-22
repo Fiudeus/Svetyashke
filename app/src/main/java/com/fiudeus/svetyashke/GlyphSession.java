@@ -10,7 +10,7 @@ import com.nothing.ketchum.Glyph;
 import com.nothing.ketchum.GlyphException;
 import com.nothing.ketchum.GlyphMatrixManager;
 
-/** Only a visible activity may own a session. All transitions run on the main thread. */
+/** One output channel per session. All transitions run on the main thread. */
 final class GlyphSession {
     enum State { IDLE, CONNECTING, READY, PLAYING }
     enum Error { UNAVAILABLE, DISCONNECTED, REJECTED, OUTPUT }
@@ -24,20 +24,42 @@ final class GlyphSession {
         void disconnect();
     }
 
-    static final class NothingDriver implements Driver {
-        private final Context context;
-        private GlyphMatrixManager manager;
+    enum Output { APP, TOY }
 
-        NothingDriver(Context context) { this.context = context.getApplicationContext(); }
+    static final class NothingDriver implements Driver, GlyphMatrixManager.Callback {
+        private final Context context;
+        private final Output output;
+        private GlyphMatrixManager manager;
+        private GlyphMatrixManager.Callback client;
+
+        NothingDriver(Context context, Output output) {
+            this.context = context.getApplicationContext();
+            this.output = output;
+        }
 
         @Override public void connect(GlyphMatrixManager.Callback callback) {
             manager = GlyphMatrixManager.getInstance(context);
-            manager.init(callback);
+            client = callback;
+            manager.init(this);
+        }
+        @Override public void onServiceConnected(ComponentName name) {
+            if (client != null) client.onServiceConnected(name);
+        }
+        @Override public void onServiceDisconnected(ComponentName name) {
+            if (client != null) client.onServiceDisconnected(name);
         }
         @Override public boolean register() { return manager.register(Glyph.DEVICE_23112); }
-        @Override public void show(int[] leds) throws GlyphException { manager.setAppMatrixFrame(leds); }
-        @Override public void close() throws GlyphException { manager.closeAppMatrix(); }
+        @Override public void show(int[] leds) throws GlyphException {
+            if (output == Output.TOY) manager.setMatrixFrame(leds);
+            else manager.setAppMatrixFrame(leds);
+        }
+        @Override public void close() throws GlyphException {
+            if (output == Output.TOY) manager.turnOff();
+            else manager.closeAppMatrix();
+        }
         @Override public void disconnect() {
+            // The SDK singleton retains its last callback even after unInit().
+            client = null;
             if (manager != null) manager.unInit();
         }
     }
@@ -55,6 +77,7 @@ final class GlyphSession {
     }
 
     boolean active() { return state != State.IDLE; }
+    boolean ready() { return state == State.READY || state == State.PLAYING; }
 
     void start() {
         if (active()) return;
@@ -93,7 +116,7 @@ final class GlyphSession {
     }
 
     void send(int[] frame) {
-        if (state != State.READY && state != State.PLAYING) return;
+        if (!ready()) return;
         try {
             driver.show(frame);
         } catch (GlyphException | RuntimeException e) {
@@ -114,13 +137,13 @@ final class GlyphSession {
         if (!active()) return;
         generation++; // Ignore callbacks from a cancelled or previous bind.
         main.removeCallbacks(timeout);
-        boolean registered = state == State.READY || state == State.PLAYING;
+        boolean registered = ready();
         state = State.IDLE;
         if (registered) {
             try {
                 driver.close();
             } catch (GlyphException | RuntimeException e) {
-                Log.w("GlyphSession", "Could not clear the app frame", e);
+                Log.w("GlyphSession", "Could not clear the matrix", e);
                 if (error == null) error = Error.OUTPUT;
             }
         }
